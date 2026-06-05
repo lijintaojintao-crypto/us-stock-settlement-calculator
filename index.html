@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美股结算时间计算器 | US Stock Settlement Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 640px;
+            width: 100%;
+            position: relative;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 4px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        .lang-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            background: transparent;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            background: #4a90d9;
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            text-align: center;
+            padding-top: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333;
+            transition: border-color 0.2s;
+        }
+
+        input[type="datetime-local"]:focus {
+            outline: none;
+            border-color: #4a90d9;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+
+        .timezone-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .timezone-select:focus {
+            outline: none;
+            border-color: #4a90d9;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #4a90d9;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: #357abd;
+        }
+
+        .btn:active {
+            background: #2a6098;
+        }
+
+        .result {
+            margin-top: 28px;
+            padding: 24px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border: 1px solid #d0e3f7;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a90d9;
+            margin-bottom: 16px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0ecf7;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #555;
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+
+        .result-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            text-align: right;
+        }
+
+        .platform-row {
+            border-top: 2px solid #4a90d9;
+            margin-top: 8px;
+            padding-top: 14px;
+        }
+
+        .platform-row .result-label {
+            font-weight: 600;
+            color: #4a90d9;
+        }
+
+        .platform-row .result-value {
+            color: #4a90d9;
+            font-size: 15px;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 16px;
+            background: #fff9e6;
+            border-radius: 8px;
+            border: 1px solid #f0e6b8;
+            font-size: 13px;
+            color: #806b00;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .note.show {
+            display: block;
+        }
+
+        .note strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .error {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: #fff0f0;
+            border: 1px solid #ffd0d0;
+            border-radius: 8px;
+            color: #cc0000;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .info-box {
+            margin-top: 24px;
+            padding: 16px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .info-box h3 {
+            font-size: 13px;
+            color: #444;
+            margin-bottom: 8px;
+        }
+
+        .highlight-red {
+            color: #cc0000;
+            font-weight: 600;
+        }
+
+        .highlight-blue {
+            color: #4a90d9;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lang-switch">
+            <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+            <button class="lang-btn" onclick="switchLang('en')">EN</button>
+        </div>
+
+        <h1 id="title"></h1>
+        <p class="subtitle" id="subtitle"></p>
+
+        <div class="form-group">
+            <label id="labelTimezone" for="timezone"></label>
+            <select id="timezone" class="timezone-select">
+                <option value="America/New_York" id="optET"></option>
+                <option value="Asia/Hong_Kong" selected id="optHKT"></option>
+                <option value="Asia/Shanghai" id="optCST"></option>
+                <option value="UTC">UTC</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="labelTradeTime" for="tradeTime"></label>
+            <input type="datetime-local" id="tradeTime" step="1">
+        </div>
+
+        <button class="btn" id="btnCalc" onclick="calculate()"></button>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-row">
+                <span class="result-label" id="labelETTime"></span>
+                <span class="result-value" id="etTime">-</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label" id="labelSession"></span>
+                <span class="result-value" id="sessionType">-</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label" id="labelTradeDate"></span>
+                <span class="result-value" id="tradeDate">-</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label" id="labelSettleDate"></span>
+                <span class="result-value" id="settlementDate">-</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label" id="labelDTCET"></span>
+                <span class="result-value" id="settlementET">-</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label" id="labelDTCHK"></span>
+                <span class="result-value" id="settlementHK">-</span>
+            </div>
+            <div class="result-row platform-row">
+                <span class="result-label" id="labelPlatform"></span>
+                <span class="result-value" id="platformSettlement">-</span>
+            </div>
+        </div>
+
+        <div class="note" id="note">
+            <strong id="noteTitle"></strong>
+            <span id="noteText"></span>
+        </div>
+
+        <div class="info-box" id="infoBox"></div>
+    </div>
+
+    <script>
+        // ==================== i18n ====================
+        let currentLang = 'zh';
+
+        const i18n = {
+            zh: {
+                title: '美股结算时间计算器',
+                subtitle: 'T+1 结算规则 · 自动跳过周末及美国联邦假日',
+                labelTimezone: '订单成交时间所在时区',
+                optET: '美东时间 (ET)',
+                optHKT: '香港时间 (HKT)',
+                optCST: '北京时间 (CST)',
+                labelTradeTime: '订单成交时间',
+                btnCalc: '计算结算时间',
+                resultTitle: '结算时间（Settlement Date）',
+                labelETTime: '成交对应美东时间',
+                labelSession: '所属交易时段',
+                labelTradeDate: '交易日 (Trade Date)',
+                labelSettleDate: '结算日 (Settlement Date)',
+                labelDTCET: 'DTC 交割完成时间（美东）',
+                labelDTCHK: 'DTC 交割完成时间（香港）',
+                labelPlatform: '⏰ 平台实际结算时间',
+                noteTitle: '⚠️ 注意：',
+                errorEmpty: '请输入订单成交时间',
+                errorFormat: '时间格式无效，请重新输入',
+                errorConvert: '时间转换失败，请重试',
+                sessionPreMarket: '盘前交易 (Pre-Market)',
+                sessionRegular: '正常交易时段 (Regular)',
+                sessionAfterHours: '盘后交易 (After-Hours)',
+                sessionOvernight: '夜盘交易 (Overnight)',
+                noteSession: (session, h, m) => `成交时段：${session}（美东 ${h}:${m}）`,
+                noteHoliday: (date, name) => `${date} 为美国假日（${name}），交易计入下一个工作日`,
+                noteWeekend: (date) => `${date} 为周末休市，交易计入下一个工作日`,
+                noteHolidayCross: (date, name) => `结算期间跨越假日：${date}（${name}）`,
+                notePlatformDelay: (orig, reasons, target) => `DTC 交割完成时香港时间 ${orig} 为${reasons}，平台顺延至 ${target} 18:00 (HKT) 完成结算`,
+                notePlatformLate: 'DTC 交割完成时已过香港时间 18:00，平台结算顺延至下一个工作日 18:00 (HKT)',
+                reasonWeekend: '周末',
+                reasonHoliday: (name) => `美国假日（${name}）`,
+                weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+                infoBox: `
+                    <h3>📌 说明</h3>
+                    • 美股采用 T+1 结算，即交易日后第1个工作日完成结算<br><br>
+                    <span class="highlight-blue">交易时段划分（美东时间）：</span><br>
+                    • 盘前交易 (Pre-Market)：04:00 - 09:30 → 计入当天交易日<br>
+                    • 正常交易 (Regular)：09:30 - 16:00 → 计入当天交易日<br>
+                    • 盘后交易 (After-Hours)：16:00 - 20:00 → <span class="highlight-red">计入下一个交易日</span><br>
+                    • 夜盘交易 (Overnight)：20:00 - 次日 04:00 → <span class="highlight-red">计入下一个交易日</span><br><br>
+                    <span class="highlight-blue">结算规则：</span><br>
+                    • DTC（美国存管信托公司）在 Settlement Date 当日美东时间约 16:00 完成交割<br>
+                    • <span class="highlight-blue">平台结算规则：</span>DTC 交割完成后，平台于香港时间每个工作日（非周末、非美国假日）18:00 进行手动结算。若 DTC 交割完成时间（香港）落在周末、美国假日或已过当天 18:00，则顺延至下一个可结算日 18:00 (HKT)<br>
+                    • 周六、周日及美国联邦假日为休市日，不进行交易和结算<br>
+                    • 已内置 2024-2027 年美股休市日历
+                `
+            },
+            en: {
+                title: 'US Stock Settlement Calculator',
+                subtitle: 'T+1 Settlement · Auto-skips weekends & US federal holidays',
+                labelTimezone: 'Timezone of order execution time',
+                optET: 'Eastern Time (ET)',
+                optHKT: 'Hong Kong Time (HKT)',
+                optCST: 'China Standard Time (CST)',
+                labelTradeTime: 'Order execution time',
+                btnCalc: 'Calculate Settlement Time',
+                resultTitle: 'Settlement Date',
+                labelETTime: 'Execution time (ET)',
+                labelSession: 'Trading session',
+                labelTradeDate: 'Trade Date',
+                labelSettleDate: 'Settlement Date',
+                labelDTCET: 'DTC settlement time (ET)',
+                labelDTCHK: 'DTC settlement time (HKT)',
+                labelPlatform: '⏰ Platform actual settlement',
+                noteTitle: '⚠️ Note:',
+                errorEmpty: 'Please enter order execution time',
+                errorFormat: 'Invalid time format, please re-enter',
+                errorConvert: 'Time conversion failed, please retry',
+                sessionPreMarket: 'Pre-Market',
+                sessionRegular: 'Regular Hours',
+                sessionAfterHours: 'After-Hours',
+                sessionOvernight: 'Overnight',
+                noteSession: (session, h, m) => `Trading session: ${session} (ET ${h}:${m})`,
+                noteHoliday: (date, name) => `${date} is a US holiday (${name}), trade assigned to next business day`,
+                noteWeekend: (date) => `${date} is a weekend (market closed), trade assigned to next business day`,
+                noteHolidayCross: (date, name) => `Settlement crosses holiday: ${date} (${name})`,
+                notePlatformDelay: (orig, reasons, target) => `DTC completed on ${orig} (HKT) which is ${reasons}. Platform settlement delayed to ${target} 18:00 HKT`,
+                notePlatformLate: 'DTC settlement completed after 18:00 HKT, platform settlement delayed to next business day 18:00 HKT',
+                reasonWeekend: 'weekend',
+                reasonHoliday: (name) => `US holiday (${name})`,
+                weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                infoBox: `
+                    <h3>📌 Instructions</h3>
+                    • US stocks follow T+1 settlement (settles on the 1st business day after trade date)<br><br>
+                    <span class="highlight-blue">Trading Sessions (Eastern Time):</span><br>
+                    • Pre-Market: 04:00 - 09:30 → Assigned to current trade date<br>
+                    • Regular Hours: 09:30 - 16:00 → Assigned to current trade date<br>
+                    • After-Hours: 16:00 - 20:00 → <span class="highlight-red">Assigned to NEXT trade date</span><br>
+                    • Overnight: 20:00 - 04:00 next day → <span class="highlight-red">Assigned to NEXT trade date</span><br><br>
+                    <span class="highlight-blue">Settlement Rules:</span><br>
+                    • DTC (Depository Trust Company) completes settlement around 16:00 ET on Settlement Date<br>
+                    • <span class="highlight-blue">Platform rule:</span> After DTC settlement, the platform processes manually at 18:00 HKT on each business day (excluding weekends & US holidays). If DTC completes on a weekend, US holiday, or after 18:00 HKT, it rolls to the next eligible day at 18:00 HKT<br>
+                    • Weekends and US federal holidays are non-trading/non-settlement days<br>
+                    • Built-in US market holiday calendar for 2024-2027
+                `
+            }
+        };
+
+        function switchLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[onclick="switchLang('${lang}')"]`).classList.add('active');
+            applyLang();
+        }
+
+        function applyLang() {
+            const t = i18n[currentLang];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('labelTimezone').textContent = t.labelTimezone;
+            document.getElementById('optET').textContent = t.optET;
+            document.getElementById('optHKT').textContent = t.optHKT;
+            document.getElementById('optCST').textContent = t.optCST;
+            document.getElementById('labelTradeTime').textContent = t.labelTradeTime;
+            document.getElementById('btnCalc').textContent = t.btnCalc;
+            document.getElementById('resultTitle').textContent = t.resultTitle;
+            document.getElementById('labelETTime').textContent = t.labelETTime;
+            document.getElementById('labelSession').textContent = t.labelSession;
+            document.getElementById('labelTradeDate').textContent = t.labelTradeDate;
+            document.getElementById('labelSettleDate').textContent = t.labelSettleDate;
+            document.getElementById('labelDTCET').textContent = t.labelDTCET;
+            document.getElementById('labelDTCHK').textContent = t.labelDTCHK;
+            document.getElementById('labelPlatform').textContent = t.labelPlatform;
+            document.getElementById('noteTitle').textContent = t.noteTitle;
+            document.getElementById('infoBox').innerHTML = t.infoBox;
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        }
+
+        // ==================== Holiday Data ====================
+        const US_MARKET_HOLIDAYS = {
+            '2024-01-01': "New Year's Day",
+            '2024-01-15': 'Martin Luther King Jr. Day',
+            '2024-02-19': "Presidents' Day",
+            '2024-03-29': 'Good Friday',
+            '2024-05-27': 'Memorial Day',
+            '2024-06-19': 'Juneteenth',
+            '2024-07-04': 'Independence Day',
+            '2024-09-02': 'Labor Day',
+            '2024-11-28': 'Thanksgiving Day',
+            '2024-12-25': 'Christmas Day',
+            '2025-01-01': "New Year's Day",
+            '2025-01-09': 'National Day of Mourning (President Carter)',
+            '2025-01-20': 'Martin Luther King Jr. Day',
+            '2025-02-17': "Presidents' Day",
+            '2025-04-18': 'Good Friday',
+            '2025-05-26': 'Memorial Day',
+            '2025-06-19': 'Juneteenth',
+            '2025-07-04': 'Independence Day',
+            '2025-09-01': 'Labor Day',
+            '2025-11-27': 'Thanksgiving Day',
+            '2025-12-25': 'Christmas Day',
+            '2026-01-01': "New Year's Day",
+            '2026-01-19': 'Martin Luther King Jr. Day',
+            '2026-02-16': "Presidents' Day",
+            '2026-04-03': 'Good Friday',
+            '2026-05-25': 'Memorial Day',
+            '2026-06-19': 'Juneteenth',
+            '2026-07-03': 'Independence Day (Observed)',
+            '2026-09-07': 'Labor Day',
+            '2026-11-26': 'Thanksgiving Day',
+            '2026-12-25': 'Christmas Day',
+            '2027-01-01': "New Year's Day",
+            '2027-01-18': 'Martin Luther King Jr. Day',
+            '2027-02-15': "Presidents' Day",
+            '2027-03-26': 'Good Friday',
+            '2027-05-31': 'Memorial Day',
+            '2027-06-18': 'Juneteenth (Observed)',
+            '2027-07-05': 'Independence Day (Observed)',
+            '2027-09-06': 'Labor Day',
+            '2027-11-25': 'Thanksgiving Day',
+            '2027-12-24': 'Christmas Day (Observed)',
+        };
+
+        // ==================== Utility Functions ====================
+        function isUSHoliday(date) {
+            return US_MARKET_HOLIDAYS[formatDateStr(date)] || null;
+        }
+
+        function formatDateStr(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isWeekend(date) {
+            const day = date.getDay();
+            return day === 0 || day === 6;
+        }
+
+        function isBusinessDay(date) {
+            return !isWeekend(date) && !isUSHoliday(date);
+        }
+
+        function isPlatformWorkday(d) {
+            if (d.getDay() === 0 || d.getDay() === 6) return false;
+            if (isUSHoliday(d)) return false;
+            return true;
+        }
+
+        function getNextBusinessDay(date, days) {
+            let result = new Date(date);
+            let count = 0;
+            while (count < days) {
+                result.setDate(result.getDate() + 1);
+                if (isBusinessDay(result)) {
+                    count++;
+                }
+            }
+            return result;
+        }
+
+        function formatDisplay(date) {
+            const t = i18n[currentLang];
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d} (${t.weekdays[date.getDay()]})`;
+        }
+
+        function getETDateTime(inputDate) {
+            const options = { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+            const etStr = inputDate.toLocaleString('en-US', options);
+            const parts = etStr.match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{2}):(\d{2})/);
+            if (!parts) return null;
+            return {
+                date: new Date(parseInt(parts[3]), parseInt(parts[1]) - 1, parseInt(parts[2])),
+                hour: parseInt(parts[4]),
+                minute: parseInt(parts[5])
+            };
+        }
+
+        function getTradeDate(inputDate) {
+            const et = getETDateTime(inputDate);
+            if (!et) return null;
+
+            const t = i18n[currentLang];
+            let tradeDate = new Date(et.date);
+            let session = '';
+
+            if (et.hour >= 4 && et.hour < 16) {
+                if (et.hour < 9 || (et.hour === 9 && et.minute < 30)) {
+                    session = t.sessionPreMarket;
+                } else {
+                    session = t.sessionRegular;
+                }
+            } else if (et.hour >= 16 && et.hour < 20) {
+                session = t.sessionAfterHours;
+                tradeDate.setDate(tradeDate.getDate() + 1);
+            } else {
+                session = t.sessionOvernight;
+                if (et.hour >= 20) {
+                    tradeDate.setDate(tradeDate.getDate() + 1);
+                }
+            }
+
+            return { tradeDate, session, etHour: et.hour, etMinute: et.minute, etDateStr: formatDateStr(et.date) };
+        }
+
+        function createDateInTimezone(dateTimeStr, timezone) {
+            const parts = dateTimeStr.match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+            if (!parts) return null;
+            const [, year, month, day, hour, minute] = parts;
+            const tempDate = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day), parseInt(hour), parseInt(minute), 0));
+            const utcStr = tempDate.toLocaleString('en-US', { timeZone: 'UTC' });
+            const tzStr = tempDate.toLocaleString('en-US', { timeZone: timezone });
+            const utcDate = new Date(utcStr);
+            const tzDate = new Date(tzStr);
+            const offset = tzDate - utcDate;
+            return new Date(tempDate.getTime() - offset);
+        }
+
+        function isEasternDST(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth();
+            if (month > 2 && month < 10) return true;
+            if (month < 2 || month > 10) return false;
+            if (month === 2) {
+                const firstDay = new Date(year, 2, 1).getDay();
+                const secondSunday = firstDay === 0 ? 8 : (14 - firstDay + 1);
+                return date.getDate() >= secondSunday;
+            }
+            if (month === 10) {
+                const firstDay = new Date(year, 10, 1).getDay();
+                const firstSunday = firstDay === 0 ? 1 : (7 - firstDay + 1);
+                return date.getDate() < firstSunday;
+            }
+            return false;
+        }
+
+        // ==================== Main Calculation ====================
+        function calculate() {
+            const t = i18n[currentLang];
+            const errorEl = document.getElementById('error');
+            const resultEl = document.getElementById('result');
+            const noteEl = document.getElementById('note');
+            errorEl.classList.remove('show');
+            resultEl.classList.remove('show');
+            noteEl.classList.remove('show');
+
+            const tradeTimeInput = document.getElementById('tradeTime').value;
+            const timezone = document.getElementById('timezone').value;
+
+            if (!tradeTimeInput) {
+                errorEl.textContent = t.errorEmpty;
+                errorEl.classList.add('show');
+                return;
+            }
+
+            const inputDate = createDateInTimezone(tradeTimeInput, timezone);
+            if (!inputDate || isNaN(inputDate.getTime())) {
+                errorEl.textContent = t.errorFormat;
+                errorEl.classList.add('show');
+                return;
+            }
+
+            const tradeInfo = getTradeDate(inputDate);
+            if (!tradeInfo) {
+                errorEl.textContent = t.errorConvert;
+                errorEl.classList.add('show');
+                return;
+            }
+
+            let tradeDate = tradeInfo.tradeDate;
+            let notes = [];
+
+            const hStr = String(tradeInfo.etHour).padStart(2, '0');
+            const mStr = String(tradeInfo.etMinute).padStart(2, '0');
+            notes.push(t.noteSession(tradeInfo.session, hStr, mStr));
+
+            if (!isBusinessDay(tradeDate)) {
+                const originalDate = formatDisplay(tradeDate);
+                const holiday = isUSHoliday(tradeDate);
+                if (holiday) {
+                    notes.push(t.noteHoliday(originalDate, holiday));
+                } else {
+                    notes.push(t.noteWeekend(originalDate));
+                }
+                while (!isBusinessDay(tradeDate)) {
+                    tradeDate.setDate(tradeDate.getDate() + 1);
+                }
+            }
+
+            const settlementDate = getNextBusinessDay(tradeDate, 1);
+
+            let tempCheck = new Date(tradeDate);
+            tempCheck.setDate(tempCheck.getDate() + 1);
+            while (formatDateStr(tempCheck) !== formatDateStr(settlementDate)) {
+                const holiday = isUSHoliday(tempCheck);
+                if (holiday) {
+                    notes.push(t.noteHolidayCross(formatDateStr(tempCheck), holiday));
+                }
+                tempCheck.setDate(tempCheck.getDate() + 1);
+            }
+
+            const settlementTimeET = `${formatDateStr(settlementDate)} 16:00 ET`;
+            const isDST = isEasternDST(settlementDate);
+            const hourDiff = isDST ? 12 : 13;
+            const hkHour = 16 + hourDiff;
+            const hkDate = new Date(settlementDate);
+            if (hkHour >= 24) {
+                hkDate.setDate(hkDate.getDate() + 1);
+            }
+            const hkHourDisplay = hkHour >= 24 ? hkHour - 24 : hkHour;
+            const settlementTimeHK = `${formatDateStr(hkDate)} ${String(hkHourDisplay).padStart(2, '0')}:00 HKT`;
+
+            // Platform settlement logic
+            let platformDate = new Date(hkDate);
+
+            if (!isPlatformWorkday(platformDate)) {
+                const originalPlatformDate = formatDateStr(platformDate);
+                let reasons = [];
+                if (platformDate.getDay() === 0 || platformDate.getDay() === 6) {
+                    reasons.push(t.reasonWeekend);
+                }
+                const holidayName = isUSHoliday(platformDate);
+                if (holidayName) {
+                    reasons.push(t.reasonHoliday(holidayName));
+                }
+                while (!isPlatformWorkday(platformDate)) {
+                    platformDate.setDate(platformDate.getDate() + 1);
+                    if (!isPlatformWorkday(platformDate)) {
+                        const h = isUSHoliday(platformDate);
+                        if (h) {
+                            const reason = t.reasonHoliday(h);
+                            if (!reasons.includes(reason)) {
+                                reasons.push(reason);
+                            }
+                        }
+                    }
+                }
+                notes.push(t.notePlatformDelay(originalPlatformDate, reasons.join(' + '), formatDateStr(platformDate)));
+            } else if (hkHourDisplay > 18) {
+                platformDate.setDate(platformDate.getDate() + 1);
+                while (!isPlatformWorkday(platformDate)) {
+                    platformDate.setDate(platformDate.getDate() + 1);
+                }
+                notes.push(t.notePlatformLate);
+            }
+            const platformSettlementTime = `${formatDateStr(platformDate)} 18:00 HKT`;
+
+            // Display results
+            document.getElementById('etTime').textContent = `${tradeInfo.etDateStr} ${hStr}:${mStr} ET`;
+            document.getElementById('sessionType').textContent = tradeInfo.session;
+            document.getElementById('tradeDate').textContent = formatDisplay(tradeDate);
+            document.getElementById('settlementDate').textContent = formatDisplay(settlementDate);
+            document.getElementById('settlementET').textContent = settlementTimeET;
+            document.getElementById('settlementHK').textContent = settlementTimeHK;
+            document.getElementById('platformSettlement').textContent = platformSettlementTime;
+            resultEl.classList.add('show');
+
+            if (notes.length > 0) {
+                document.getElementById('noteText').innerHTML = notes.join('<br>');
+                noteEl.classList.add('show');
+            }
+        }
+
+        // ==================== Init ====================
+        function setDefaultTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('tradeTime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        setDefaultTime();
+        applyLang();
+    </script>
+</body>
+</html>
